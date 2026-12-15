@@ -1,0 +1,14 @@
+snapshots:
+  - name: scd_raw_listings
+    relation: source('airbnb', 'listings')
+    config:
+      unique_key: id
+      strategy: timestamp
+      updated_at: updated_at
+      hard_deletes: invalidate
+
+# Los snapshopts permiten historificar los datos mediante SCD tipo 2
+# Detectan cambios en los registros y conservan sus versiones anteriores 
+# Mediante fechas de inicio y fin de vigencia 
+# DBT gestiona la lógica y snowflake almacena el histórico 
+# Deben ejecutarse perióficamnente para capturar los cambios 
