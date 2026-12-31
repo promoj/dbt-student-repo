@@ -47,3 +47,14 @@ models:
 # Storing Test Failures:
 data_tests:
  +store_failures: true
+
+vars: 
+  audit_models: 
+    - name: dim_listings_cleaned
+      key: LISTING_ID
+
+    - name: dim_hosts_cleaned
+      key: HOST_ID
+
+    - name: fct_reviews
+      key: REVIEW_ID
