@@ -58,3 +58,19 @@ vars:
 
     - name: fct_reviews
       key: LISTING_ID
+
+  on-run_start: 
+    - "CREATE TABLE IF NOT EXISTS {{ target.schema }}.audit_log (
+        model_name STRING, 
+        run_timestamp TIMESTAMP
+        )"
+
+  models: 
+    my_new_project: 
+      ...
+      +post-hook:
+      - "INSERT INTO {{ target.schema }}.audit_log VALUES ('{{ this }}', CURRENT_TIMESTAMP)"
+  models:
+  my_new_project:
+    grants:
+      select: ["transform", "reporter"]
