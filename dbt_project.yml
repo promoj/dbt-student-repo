@@ -57,4 +57,4 @@ vars:
       key: HOST_ID
 
     - name: fct_reviews
-      key: REVIEW_ID
+      key: LISTING_ID
