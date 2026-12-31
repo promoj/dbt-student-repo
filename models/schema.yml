@@ -1,46 +1,66 @@
-# Generic tests
+# Generic tests y Contracts
+version: 2
+
 models:
   - name: dim_listings_cleaned
+    description: Cleansed table which contains Airbnb listings.
     columns:
+      - name: listing_id
+        data_tests:
+          - unique
+          - not_null
 
-     - name: listing_id
-       data_tests:
-         - unique
-         - not_null
+      - name: host_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_hosts_cleaned')
+                field: host_id
 
-     - name: host_id
-       data_tests:
-         - not_null
-         - relationships:
-             arguments:
-               to: ref('dim_hosts_cleaned')
-               field: host_id
-
-     - name: room_type
-       data_tests:
-         - accepted_values:
-             arguments:
-               values: ['Entire home/apt',
-                        'Private room',
-                        'Shared room',
-                        'Hotel room']
+      - name: room_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - 'Entire home/apt'
+                  - 'Private room'
+                  - 'Shared room'
+                  - 'Hotel room'
 
   - name: dim_hosts_cleaned
+    config:
+      contract:
+        enforced: true
+
     columns:
       - name: host_id
+        data_type: integer
+        constraints:
+          - type: not_null
         data_tests:
           - unique
           - not_null
 
       - name: host_name
+        data_type: string
+        constraints:
+          - type: not_null
         data_tests:
           - not_null
 
       - name: is_superhost
+        data_type: string
         data_tests:
           - accepted_values:
               arguments:
                 values: ['t', 'f']
+
+      - name: updated_at
+        data_type: timestamp
+
+      - name: created_at
+        data_type: timestamp
 
   - name: fct_reviews
     columns:
@@ -60,4 +80,16 @@ models:
           - accepted_values:
               arguments:
                 values: ['positive', 'neutral', 'negative']
+### Contracts en dbt
 
+#Los **Contracts** sirven para definir y validar la estructura de un modelo, comprobando que las columnas y sus tipos de datos coincidan con los establecidos.
+
+#Se activan en el archivo YAML mediante `contract: enforced: true`.
+
+# Si la estructura no coincide, dbt genera un error al construir el modelo.
+
+# **Diferencia con los Tests:**
+# - **Contracts:** validan la estructura del modelo.
+# - **Tests:** comprueban que los datos cumplan ciertas condiciones.
+
+    
