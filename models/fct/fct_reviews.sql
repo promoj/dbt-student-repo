@@ -1,23 +1,24 @@
-{{
-    config(
-        materialized = 'incremental',
-        on_schema_change = 'fail'
+    {{
+        config(
+            materialized = 'incremental',
+            on_schema_change = 'fail'
+        )
+    }}
+
+    WITH src_reviews AS (
+        SELECT * FROM {{ ref('src_reviews') }}
     )
-}}
 
-WITH src_reviews AS (
-    SELECT * FROM {{ ref('src_reviews') }}
-)
+    SELECT 
+        {{ dbt_utils.generate_surrogate_key(['listing_id', 'review_date', 'reviewer_name', 'review_text'])}} as review_id, *
+    FROM src_reviews
+    WHERE src.review_text IS NOT NULL
 
-SELECT *
-FROM src_reviews AS src
-WHERE src.review_text IS NOT NULL
+    {% if is_incremental() %}
 
-{% if is_incremental() %}
+    AND src.review_date > (
+        SELECT MAX(dest.review_date)
+        FROM {{ this }}
+    )
 
-AND src.review_date > (
-    SELECT MAX(dest.review_date)
-    FROM {{ this }} AS dest
-)
-
-{% endif %}
+    {% endif %}
